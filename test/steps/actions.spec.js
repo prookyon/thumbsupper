@@ -1,5 +1,5 @@
 const fs = require('node:fs')
-const downsize = require('thumbsup-downsize')
+const downsize = require('../../src/components/downsize')
 const should = require('should/as-function')
 const sinon = require('sinon')
 const actions = require('../../src/steps/actions')

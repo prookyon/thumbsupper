@@ -1,5 +1,5 @@
 const fs = require('node:fs')
-const downsize = require('thumbsup-downsize')
+const downsize = require('../components/downsize')
 
 exports.createMap = function (opts) {
   const thumbSize = opts.thumbSize || 120

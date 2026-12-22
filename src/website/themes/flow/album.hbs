@@ -10,8 +10,8 @@
       <link rel="stylesheet" href="{{relative 'public/videojs/video-js.min.css'}}" />
       <link rel="stylesheet" href="{{relative 'public/lightgallery/css/lg-exif.min.css'}}" />
       <link rel="stylesheet" href="{{relative 'public/core.css'}}" />
+      <link rel="stylesheet" href="{{relative 'public/justifiedgallery/justified-gallery.min.css'}}" />
       <link rel="stylesheet" href="{{relative 'public/theme.css'}}" />
-      <link rel="stylesheet" href="{{relative 'public/justifiedgallery/justifiedGallery.min.css'}}" />
   </head>
 
   <body>
@@ -27,7 +27,7 @@
     <script src="{{relative 'public/lightgallery/js/lg-exif.min.js'}}"></script>
     <!-- LightSlider + Justified Gallery -->
     <script src="{{relative 'public/lightslider/js/lightslider.min.js'}}"></script>
-    <script src="{{relative 'public/justifiedgallery/jquery.justifiedGallery.min.js'}}"></script>
+    <script src="{{relative 'public/justifiedgallery/justified-gallery.min.js'}}"></script>
 
     <script>
       $(document).ready(function() {
@@ -43,22 +43,26 @@
           exThumbImage: 'data-exthumbimage'
         });
 
-        // Init justified gallery for albums
-        $("#albums").justifiedGallery({
-          {{!-- selector: '.albumList', --}}
+        const galleryOptions = {
           margins: 10,
-          rowHeight: 300,
-          maxRowHeight: 325,
-        });
+          border: 10,
+          // Thumbsup already provides the thumbnail URL at the correct size.
+          thumbnailPath: src => src
+        };
 
-        // Init justified gallery for photos
-        $("#media").justifiedGallery({
+        new JustifiedGallery(document.getElementById('albums'), {
+          ...galleryOptions,
+          rowHeight: 300,
+          maxRowHeight: 325
+        }).init();
+
+        new JustifiedGallery(document.getElementById('media'), {
+          ...galleryOptions,
           selector: '.albumList',
           waitThumbnailsLoad: false,
-          margins: 10,
           rowHeight: 250,
-          maxRowHeight: 275,
-        });
+          maxRowHeight: 275
+        }).init();
       });
     </script>
 

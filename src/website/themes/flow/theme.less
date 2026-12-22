@@ -136,7 +136,8 @@ nav.breadcrumbs a {
   background-size: cover;
 }
 
-.caption {
+#albums .caption {
+  display: inline-block;
   opacity: 0.7;
 }
 
@@ -155,6 +156,12 @@ nav.breadcrumbs a {
 
 .albumList, .albumList img {
   cursor: zoom-in;
+}
+
+#media .albumList:hover > .jg-caption,
+#media .albumList:focus-within > .jg-caption {
+  display: block;
+  opacity: 0.7;
 }
 
 .video-overlay img {

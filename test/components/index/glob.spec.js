@@ -1,29 +1,18 @@
 const fs = require('node:fs')
-const { sep } = require('node:path')
+const { join, sep } = require('node:path')
 const os = require('node:os')
 const should = require('should/as-function')
 const tmp = require('tmp')
+const sinon = require('sinon')
+const fixtures = require('../../fixtures')
 const glob = require('../../../src/components/index/glob')
 
 describe('Index: glob', function () {
   this.slow(500)
   this.timeout(500)
 
-  // we require "mock-fs" inside the tests, otherwise it also affects other tests
-  let mock = null
-  beforeEach(() => {
-    mock = require('mock-fs')
-  })
-
   afterEach(() => {
-    mock.restore()
-  })
-
-  it('bootstraps micromatch', () => {
-    // This is a workaround for https://github.com/tschaub/mock-fs/issues/213
-    // Because micromatch() loads packages dynamically which doesn't work if the filesystem is being mocked
-    // So we need to pre-load them now
-    require('micromatch').match('file.txt', '**/**')
+    sinon.restore()
   })
 
   it('can include photo extensions', () => {
@@ -48,188 +37,188 @@ describe('Index: glob', function () {
   })
 
   it('lists all images by default', (done) => {
-    mock({
-      'media/IMG_0001.jpg': '...',
-      'media/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'IMG_0001.jpg': '...',
+      'IMG_0002.jpg': '...'
     })
     const options = {}
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'IMG_0001.jpg',
       'IMG_0002.jpg'
     ], done)
   })
 
   it('can list nested images', (done) => {
-    mock({
-      'media/2016/June/IMG_0001.jpg': '...',
-      'media/2017/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      '2016/June/IMG_0001.jpg': '...',
+      '2017/IMG_0002.jpg': '...'
     })
     const options = {}
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       '2016/June/IMG_0001.jpg',
       '2017/IMG_0002.jpg'
     ], done)
   })
 
   it('includes photos and videos by default', (done) => {
-    mock({
-      'media/IMG_0001.jpg': '...',
-      'media/IMG_0002.mp4': '...'
+    const media = fixtures.createTempStructure({
+      'IMG_0001.jpg': '...',
+      'IMG_0002.mp4': '...'
     })
     const options = {}
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'IMG_0001.jpg',
       'IMG_0002.mp4'
     ], done)
   })
 
   it('can exclude photos', (done) => {
-    mock({
-      'media/IMG_0001.jpg': '...',
-      'media/IMG_0002.mp4': '...'
+    const media = fixtures.createTempStructure({
+      'IMG_0001.jpg': '...',
+      'IMG_0002.mp4': '...'
     })
     const options = { includePhotos: false }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'IMG_0002.mp4'
     ], done)
   })
 
   it('can excludes videos', (done) => {
-    mock({
-      'media/IMG_0001.jpg': '...',
-      'media/IMG_0002.mp4': '...'
+    const media = fixtures.createTempStructure({
+      'IMG_0001.jpg': '...',
+      'IMG_0002.mp4': '...'
     })
     const options = { includeVideos: false }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'IMG_0001.jpg'
     ], done)
   })
 
   it('can include raw photos', (done) => {
-    mock({
-      'media/IMG_0001.jpg': '...',
-      'media/IMG_0002.cr2': '...'
+    const media = fixtures.createTempStructure({
+      'IMG_0001.jpg': '...',
+      'IMG_0002.cr2': '...'
     })
     const options = { includeRawPhotos: true }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'IMG_0001.jpg',
       'IMG_0002.cr2'
     ], done)
   })
 
   it('is case insensitive for the extension', (done) => {
-    mock({
-      'media/IMG_0001.JPG': '...'
+    const media = fixtures.createTempStructure({
+      'IMG_0001.JPG': '...'
     })
     const options = {}
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'IMG_0001.JPG'
     ], done)
   })
 
   it('ignores any folder starting with a dot', (done) => {
-    mock({
-      'media/IMG_0001.jpg': '...',
-      'media/.git/IMG_0002.jpg': '...',
-      'media/nested/.private/IMG_0003.jpg': '...',
-      'media/just/a.dot/IMG_0004.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'IMG_0001.jpg': '...',
+      '.git/IMG_0002.jpg': '...',
+      'nested/.private/IMG_0003.jpg': '...',
+      'just/a.dot/IMG_0004.jpg': '...'
     })
     const options = {}
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'IMG_0001.jpg',
       'just/a.dot/IMG_0004.jpg'
     ], done)
   })
 
   it('ignores folders called @eaDir (Synology thumbnail folders)', (done) => {
-    mock({
-      'media/holidays/IMG_0001.jpg': '...',
-      'media/holidays/@eaDir/IMG_0001.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'holidays/IMG_0001.jpg': '...',
+      'holidays/@eaDir/IMG_0001.jpg': '...'
     })
     const options = {}
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'holidays/IMG_0001.jpg'
     ], done)
   })
 
   it('ignores root folders called #recycle (Synology recycle bin)', (done) => {
-    mock({
-      'media/holidays/IMG_0001.jpg': '...',
-      'media/#recycle/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'holidays/IMG_0001.jpg': '...',
+      '#recycle/IMG_0002.jpg': '...'
     })
     const options = {}
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'holidays/IMG_0001.jpg'
     ], done)
   })
 
   it('can specify an include pattern', (done) => {
-    mock({
-      'media/work/IMG_0001.jpg': '...',
-      'media/holidays/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'work/IMG_0001.jpg': '...',
+      'holidays/IMG_0002.jpg': '...'
     })
     const options = {
       include: ['holidays/**']
     }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'holidays/IMG_0002.jpg'
     ], done)
   })
 
   it('can include deep subfolders', (done) => {
-    mock({
-      'media/work/IMG_0001.jpg': '...',
-      'media/holidays/venice/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'work/IMG_0001.jpg': '...',
+      'holidays/venice/IMG_0002.jpg': '...'
     })
     const options = {
       include: [
         'holidays/**'
       ]
     }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'holidays/venice/IMG_0002.jpg'
     ], done)
   })
 
   it('can include nested subfolders', (done) => {
-    mock({
-      'media/work/IMG_0001.jpg': '...',
-      'media/holidays/venice/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'work/IMG_0001.jpg': '...',
+      'holidays/venice/IMG_0002.jpg': '...'
     })
     const options = {
       include: [
         'holidays/venice/**'
       ]
     }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'holidays/venice/IMG_0002.jpg'
     ], done)
   })
 
   it('can include a specific file by path', (done) => {
-    mock({
-      'media/work/IMG_0001.jpg': '...',
-      'media/holidays/venice/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'work/IMG_0001.jpg': '...',
+      'holidays/venice/IMG_0002.jpg': '...'
     })
     const options = {
       include: [
         'holidays/venice/IMG_0002.jpg'
       ]
     }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'holidays/venice/IMG_0002.jpg'
     ], done)
   })
 
   it('can specify an exclude pattern', (done) => {
-    mock({
-      'media/work/IMG_0001.jpg': '...',
-      'media/holidays/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'work/IMG_0001.jpg': '...',
+      'holidays/IMG_0002.jpg': '...'
     })
     const options = {
       exclude: ['work/**']
     }
-    assertGlobReturns('media', options, [
+    assertGlobReturns(media, options, [
       'holidays/IMG_0002.jpg'
     ], done)
   })
@@ -271,23 +260,14 @@ describe('Index: glob', function () {
   })
 
   it('ignores non-traversable directories', (done) => {
-    mock({
-      'media/secret': mock.directory({
-        mode: 0,
-        items: {
-          'IMG_0001.jpg': '...'
-        }
-      }),
-      'media/IMG_0002.jpg': '...'
+    const media = fixtures.createTempStructure({
+      'secret/IMG_0001.jpg': '...',
+      'IMG_0002.jpg': '...'
     })
-    glob.find('media', {}, (err, map) => {
-      if (err) return done(err)
-      const keys = Object.keys(map).sort()
-      should(keys).eql([
-        'IMG_0002.jpg'
-      ])
-      done()
-    })
+    // Simulate denied access consistently on Windows and when running as root.
+    const readdir = sinon.stub(fs, 'readdir').callThrough()
+    readdir.withArgs(join(media, 'secret')).yieldsAsync(new Error('EACCES'))
+    assertGlobReturns(media, {}, ['IMG_0002.jpg'], done)
   })
 })
 

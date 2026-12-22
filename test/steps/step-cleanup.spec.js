@@ -8,16 +8,11 @@ const fixtures = require('../fixtures')
 const ospath = fixtures.ospath
 
 describe('Steps: cleanup', () => {
-  // we require "mock-fs" inside the tests, otherwise it also affects other tests
-  let mock = null
-
   beforeEach(() => {
-    mock = require('mock-fs')
     sinon.stub(fs, 'unlinkSync')
   })
 
   afterEach(() => {
-    mock.restore()
     fs.unlinkSync.restore()
   })
 
@@ -26,15 +21,15 @@ describe('Steps: cleanup', () => {
       fixtures.file({ path: 'paris/IMG_0001.jpg' }),
       fixtures.file({ path: 'london/IMG_0002.jpg' })
     ]
-    mock({
-      'output/media/thumbs/paris/IMG_0001.jpg': '',
-      'output/media/thumbs/london/IMG_0002.jpg': '',
-      'output/media/small/paris/IMG_0001.jpg': '',
-      'output/media/small/london/IMG_0002.jpg': '',
-      'output/media/large/paris/IMG_0001.jpg': '',
-      'output/media/large/london/IMG_0002.jpg': ''
+    const output = fixtures.createTempStructure({
+      'media/thumbs/paris/IMG_0001.jpg': '',
+      'media/thumbs/london/IMG_0002.jpg': '',
+      'media/small/paris/IMG_0001.jpg': '',
+      'media/small/london/IMG_0002.jpg': '',
+      'media/large/paris/IMG_0001.jpg': '',
+      'media/large/london/IMG_0002.jpg': ''
     })
-    const obs = cleanup.run(input, 'output', false)
+    const obs = cleanup.run(input, output, false)
     obs.reduce(toArray, []).subscribe(deletedFiles => {
       should(deletedFiles).deepEqual([])
       should(fs.unlinkSync.called).equal(false)
@@ -47,17 +42,17 @@ describe('Steps: cleanup', () => {
       fixtures.file({ path: 'paris/IMG_0001.jpg' }),
       fixtures.file({ path: 'london/IMG_0002.jpg' })
     ]
-    mock({
-      'output/media/large/paris/IMG_0001.jpg': '',
-      'output/media/large/london/IMG_0002.jpg': '',
-      'output/media/large/newyork/IMG_0003.jpg': ''
+    const output = fixtures.createTempStructure({
+      'media/large/paris/IMG_0001.jpg': '',
+      'media/large/london/IMG_0002.jpg': '',
+      'media/large/newyork/IMG_0003.jpg': ''
     })
-    const obs = cleanup.run(input, 'output', false)
+    const obs = cleanup.run(input, output, false)
     const extraFile = 'media/large/newyork/IMG_0003.jpg'
     obs.reduce(toArray, []).subscribe(deletedFiles => {
       should(deletedFiles).deepEqual([ospath(extraFile)])
       should(fs.unlinkSync.called).equal(true)
-      should(fs.unlinkSync.args).deepEqual([[ospath(`output/${extraFile}`)]])
+      should(fs.unlinkSync.args).deepEqual([[ospath(`${output}/${extraFile}`)]])
       testEnd()
     })
   })
@@ -67,16 +62,16 @@ describe('Steps: cleanup', () => {
       fixtures.file({ path: 'paris/IMG_0001.jpg' }),
       fixtures.file({ path: 'london/IMG_0002.jpg' })
     ]
-    mock({
-      'output/media/large/paris/IMG_0001.jpg': '',
-      'output/media/large/london/IMG_0002.jpg': '',
-      'output/media/large/newyork/IMG_0003.jpg': ''
+    const output = fixtures.createTempStructure({
+      'media/large/paris/IMG_0001.jpg': '',
+      'media/large/london/IMG_0002.jpg': '',
+      'media/large/newyork/IMG_0003.jpg': ''
     })
-    const obs = cleanup.run(input, 'output', true)
+    const obs = cleanup.run(input, output, true)
     obs.reduce(toArray, []).subscribe(deletedFiles => {
       should(deletedFiles).deepEqual([])
       should(fs.unlinkSync.called).equal(false)
-      debug.assertContains('would delete: media/large/newyork/IMG_0003.jpg')
+      debug.assertContains(ospath('would delete: media/large/newyork/IMG_0003.jpg'))
       testEnd()
     })
   })

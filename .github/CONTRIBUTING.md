@@ -1,4 +1,3 @@
-
 ## Automated tests
 
 Thumbsup is covered by several types of tests.
@@ -18,6 +17,13 @@ Note: due to the nature of `thumbsup`, some tests require a working runtime envi
 ```bash
 docker build -f Dockerfile.test .
 ```
+
+## Built-in themes
+
+The four built-in themes live in `src/website/themes/`. Each has an
+`album.hbs` template, a `partials/` directory and a `theme.less` stylesheet.
+Put assets used by one theme in its own `public/` directory. Assets shared
+by the built-in themes live in `src/website/theme-base/public/`.
 
 ## Manual tests
 

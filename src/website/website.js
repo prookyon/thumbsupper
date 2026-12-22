@@ -1,7 +1,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const async = require('async')
-const resolvePkg = require('resolve-pkg')
+const themes = require('./themes')
 const Theme = require('./theme')
 const SEO = require('./seo')
 const pages = require('./pages')
@@ -11,6 +11,7 @@ exports.build = function (rootAlbum, opts, callback) {
   // such as shared JS libs, common handlebars helpers, CSS reset...
   const baseDir = path.join(__dirname, 'theme-base')
   const base = new Theme(baseDir, opts.output, {
+    copyPublic: !opts.themePath,
     stylesheetName: 'core.css'
   })
 
@@ -45,11 +46,10 @@ exports.build = function (rootAlbum, opts, callback) {
 }
 
 function localThemePath (themeName) {
-  const local = resolvePkg(`@thumbsup/theme-${themeName}`, { cwd: __dirname })
-  if (!local) {
+  if (!themes.includes(themeName)) {
     throw new Error(`Could not find a built-in theme called ${themeName}`)
   }
-  return local
+  return path.join(__dirname, 'themes', themeName)
 }
 
 function readThemeSettings (filepath) {

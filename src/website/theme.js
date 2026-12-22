@@ -132,7 +132,7 @@ class Theme {
   }
 
   copyPublic (done) {
-    if (!isDirectory(path.join(this.dir, 'public'))) {
+    if (this.opts.copyPublic === false || !isDirectory(path.join(this.dir, 'public'))) {
       return done()
     }
     // copy all files in the <public> folder

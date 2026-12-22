@@ -4,6 +4,7 @@ const os = require('node:os')
 const _ = require('lodash')
 const yargs = require('yargs')
 const messages = require('./messages')
+const themes = require('../website/themes')
 
 const OPTIONS = {
 
@@ -307,7 +308,7 @@ const OPTIONS = {
   'theme': {
     group: 'Website options:',
     description: 'Name of a built-in gallery theme',
-    choices: ['classic', 'cards', 'mosaic', 'flow'],
+    choices: themes,
     'default': 'classic'
   },
   'theme-path': {

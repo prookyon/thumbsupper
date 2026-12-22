@@ -33,6 +33,7 @@ class IntegrationTest {
       this.actualFiles = glob.sync('**/*', {
         cwd: this.output,
         nodir: true,
+        posix: true,
         nonull: false
       })
       setImmediate(done)

@@ -1,5 +1,6 @@
 {
   "all": true,
   "src": ["src"],
+  "exclude": ["test/**", "src/website/**/public/**"],
   "reporter": ["html", "text-summary"]
 }

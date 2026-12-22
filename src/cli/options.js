@@ -87,6 +87,18 @@ const OPTIONS = {
     type: 'number',
     'default': 1000
   },
+  'small-longest': {
+    group: 'Output options:',
+    description: 'Maximum length in pixels of the longest edge of small photos (overrides --small-size)',
+    type: 'number',
+    requiresArg: true
+  },
+  'large-longest': {
+    group: 'Output options:',
+    description: 'Maximum length in pixels of the longest edge of fullscreen photos (overrides --large-size)',
+    type: 'number',
+    requiresArg: true
+  },
   'photo-quality': {
     group: 'Output options:',
     description: 'Quality of the resized/converted photos',
@@ -522,6 +534,12 @@ exports.get = (args, exitOnFailure = true) => {
 function validation (opts) {
   // all custom validation rules go here
   // this way, they are reported the same way as invalid arguments
+  for (const name of ['small-longest', 'large-longest']) {
+    const value = opts[name]
+    if (value !== undefined && (!Number.isInteger(value) || value <= 0)) {
+      throw new Error(`--${name} must be a positive integer`)
+    }
+  }
   if (opts.videoHwaccel !== 'none' && !opts.videoBitrate) {
     throw new Error('--video-hwaccel requires a value for --bitrate')
   }

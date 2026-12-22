@@ -55,6 +55,17 @@ describe('options', function () {
       should(opts.output).eql(path.join(process.cwd(), 'website'))
     })
   })
+  describe('longest edge', () => {
+    it('parses both limits as pixel counts', () => {
+      const opts = options.get(BASE_ARGS.concat(['--small-longest', '400', '--large-longest', '1600']))
+      should(opts.smallLongest).eql(400)
+      should(opts.largeLongest).eql(1600)
+    })
+    it('requires positive integers', () => {
+      should.throws(() => options.get(BASE_ARGS.concat(['--small-longest', '0']), false), /positive integer/)
+      should.throws(() => options.get(BASE_ARGS.concat(['--large-longest', '1.5']), false), /positive integer/)
+    })
+  })
   describe('--albums-from', () => {
     it('can be specified once', () => {
       const args = BASE_ARGS.concat(['--albums-from', '%path'])

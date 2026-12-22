@@ -33,6 +33,9 @@ exports.prepare = function (source, options) {
     image.gravity('Center')
     image.crop(options.width, options.height)
     image.out('+repage')
+  } else if (options.longest) {
+    // Fit inside a square without cropping or enlarging the image.
+    image.resize(options.longest, options.longest, '>')
   } else if (options.height) {
     // resize to a maximum height
     image.resize(null, options.height, '>')

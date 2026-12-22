@@ -19,7 +19,7 @@ describe('gifsicle', () => {
     assert.throws(() => gifsicle.createAnimatedGif('source.gif', 'target.gif', opts), /crop/)
   })
 
-  for (const [dimension, size] of [['width', '100x_'], ['height', '_x100']]) {
+  for (const [dimension, size] of [['width', '100x_'], ['height', '_x100'], ['longest', '100x100']]) {
     it(`resizes an animated GIF to a given ${dimension}`, () => {
       const callback = sinon.spy()
       gifsicle.createAnimatedGif('source.gif', 'target.gif', { [dimension]: 100 }, callback)

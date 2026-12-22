@@ -3,8 +3,8 @@ const downsize = require('../components/downsize')
 
 exports.createMap = function (opts) {
   const thumbSize = opts.thumbSize || 120
-  const smallSize = opts.smallSize || 300
-  const largeSize = opts.largeSize || 1000
+  const smallSize = opts.smallLongest ? { longest: opts.smallLongest } : { height: opts.smallSize || 300 }
+  const largeSize = opts.largeLongest ? { longest: opts.largeLongest } : { height: opts.largeSize || 1000 }
   const defaultOptions = {
     quality: opts.photoQuality,
     args: opts.gmArgs
@@ -20,12 +20,8 @@ exports.createMap = function (opts) {
     width: thumbSize,
     seek
   })
-  const small = Object.assign({}, defaultOptions, {
-    height: smallSize,
-    seek
-  })
-  const large = Object.assign({}, defaultOptions, {
-    height: largeSize,
+  const small = Object.assign({}, defaultOptions, smallSize, { seek })
+  const large = Object.assign({}, defaultOptions, largeSize, {
     watermark,
     animated: true,
     seek

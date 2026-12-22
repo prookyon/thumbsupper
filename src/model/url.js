@@ -7,10 +7,15 @@ exports.fromPath = function (filepath) {
     return filepath
   }
   // absolute paths should start with file://
-  const prefix = path.isAbsolute(filepath) ? 'file://' : ''
+  let prefix = path.isAbsolute(filepath) ? 'file://' : ''
   // convert \ to / but only on Windows
   if (process.platform === 'win32') {
     filepath = filepath.replace(/\\/g, '/')
+    // Keep the drive letter and colon outside the encoded path.
+    if (/^[A-Za-z]:\//.test(filepath)) {
+      prefix += filepath.slice(0, 2)
+      filepath = filepath.slice(2)
+    }
   }
   // encode URLs, but decode overly-encoded slashes
   filepath = encodeURIComponent(filepath).replace(/%2F/g, '/')

@@ -12,7 +12,8 @@ describe('Built-in themes', function () {
     classic: '#galleries',
     cards: '#albums .info',
     mosaic: 'nav.breadcrumbs .mask',
-    flow: '#lightSlider'
+    flow: '#lightSlider',
+    photoswipe: '.pswp__caption'
   }
 
   for (const [theme, selector] of Object.entries(selectors)) {
@@ -53,6 +54,49 @@ describe('Built-in themes', function () {
     const window = {}
     vm.runInNewContext(fs.readFileSync(path.join(output, script), 'utf8'), { window })
     should(window.JustifiedGallery.prototype.init).be.a.Function()
+  })
+
+  it('renders PhotoSwipe links and controls for mixed, paginated albums', async function () {
+    const output = fixtures.createTempStructure({})
+    const photo = fixtures.photo('blue sky.jpg')
+    Object.assign(photo.meta, { width: 2400, height: 1600, caption: 'Sky & "sea" <3' })
+    photo.urls.download = 'https://example.org/original.jpg'
+    const video = fixtures.video({ path: 'waves.mp4' })
+    const child = new Album({ title: 'Coast', files: [photo, video, fixtures.photo('dunes.jpg')] })
+    const album = new Album({ title: 'Home', albums: [child] })
+    album.finalize({ albumsOutputFolder: 'albums', albumZipFiles: true })
+    await build(album, { theme: 'photoswipe', title: 'Travel', albumPageSize: 2, output })
+
+    const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8')
+    should(home).containEql('href="albums/Coast.html"')
+    should(home).not.containEql('photoswipe.min.js')
+    const html = fs.readFileSync(path.join(output, child.path), 'utf8')
+    should(html).containEql('href="../index.html"')
+    should(html).containEql('href="../albums/Coast2.html"')
+    should(html).containEql('href="../albums/Coast.zip"')
+    should(html).containEql('href="../media/large/blue%20sky.jpg"')
+    should(html).containEql('data-pswp-width="2400" data-pswp-height="1600"')
+    should(html).containEql('data-caption="Sky &amp; &quot;sea&quot; &lt;3"')
+    should(html).containEql('data-download-url="https://example.org/original.jpg"')
+    should(html).containEql('href="../media/large/waves.mp4"')
+    should(html).containEql('data-pswp-type="video" data-poster="../media/large/waves.jpg"')
+    should(html).not.containEql('dunes.jpg')
+    should(html).not.containEql('lightgallery')
+    should(html).not.containEql('jquery')
+    should(html).containEql('href="../public/photoswipe/photoswipe.min.css"')
+    const script = 'public/photoswipe/photoswipe.min.js'
+    should(html).containEql(`<script defer src="../${script}"></script>`)
+
+    // The local bundle should bind directly to the media grid without imports.
+    const listeners = {}
+    const grid = { addEventListener: (event, handler) => { listeners[event] = handler } }
+    vm.runInNewContext(fs.readFileSync(path.join(output, script), 'utf8'), {
+      document: { querySelectorAll: selector => selector === '#media' ? [grid] : [] },
+      window: {},
+      Element: class {},
+      NodeList: class {}
+    })
+    should(listeners.click).be.a.Function()
   })
 
   it('uses a custom theme path without copying built-in assets', async function () {

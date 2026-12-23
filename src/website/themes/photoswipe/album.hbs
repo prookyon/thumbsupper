@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="{{gallery.locale}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{#unless album.home}}{{album.title}} – {{/unless}}{{gallery.title}}</title>
+    <link rel="stylesheet" href="{{relative 'public/core.css'}}">
+    {{#if album.files}}
+      <link rel="stylesheet" href="{{relative 'public/photoswipe/photoswipe.min.css'}}">
+      <script defer src="{{relative 'public/photoswipe/photoswipe.min.js'}}"></script>
+    {{/if}}
+    <link rel="stylesheet" href="{{relative 'public/theme.css'}}">
+  </head>
+  <body>
+    <main>
+      <header>
+        {{#if breadcrumbs}}
+          <nav class="breadcrumbs" aria-label="Breadcrumbs">
+            {{#each breadcrumbs}}
+              <a href="{{relative url}}">{{#if home}}{{@root.gallery.title}}{{else}}{{title}}{{/if}}</a>
+              <span aria-hidden="true">/</span>
+            {{/each}}
+            <span aria-current="page">{{album.title}}</span>
+          </nav>
+        {{/if}}
+        <h1>{{#if album.home}}{{gallery.title}}{{else}}{{album.title}}{{/if}}</h1>
+        <div class="summary">
+          {{album.summary}}
+          {{#if album.zip}}
+            <a href="{{relative album.zip}}" download>Download album (.zip)</a>
+          {{/if}}
+        </div>
+      </header>
+
+      {{#if album.albums}}
+        <nav id="albums" aria-label="Albums">
+          {{#each album.albums}}
+            <a href="{{relative url}}">
+              <img src="{{relative previews.0.urls.small}}" loading="lazy" alt="">
+              <h2>{{title}}</h2>
+              <span>{{summary}}</span>
+            </a>
+          {{/each}}
+        </nav>
+      {{/if}}
+
+      {{#if album.files}}
+        <section id="media" aria-label="Photos and videos">
+          {{#each album.files}}
+            <a href="{{#if isVideo}}{{relative urls.video}}{{else}}{{relative urls.large}}{{/if}}"
+               data-pswp-width="{{meta.width}}" data-pswp-height="{{meta.height}}"
+               {{#if isVideo}}data-pswp-type="video" data-poster="{{relative urls.large}}"{{/if}}
+               data-download-url="{{relative urls.download}}"
+               {{#if meta.exif}}
+                 data-camera="{{meta.exif.Model}}" data-lens="{{meta.exif.Lens}}"
+                 data-aperture="{{meta.exif.FNumber}}" data-exposure="{{meta.exif.ExposureTime}}" data-iso="{{meta.exif.ISO}}"
+               {{/if}}
+               data-caption="{{meta.caption}}">
+              <img src="{{relative urls.small}}" loading="lazy" alt="{{filename}}">
+              {{#compare isVideo '||' meta.animated}}
+                <img class="play" src="{{relative 'public/play.png'}}" alt="Play">
+              {{/compare}}
+            </a>
+          {{/each}}
+        </section>
+      {{/if}}
+
+      {{#compare pagination.length '>' 1}}
+        <nav class="pagination" aria-label="Pages">
+          {{#each pagination}}
+            <a href="{{relative url}}" {{#if current}}aria-current="page"{{/if}}>{{index}}</a>
+          {{/each}}
+        </nav>
+      {{/compare}}
+
+      {{#if gallery.footer}}
+        <footer>{{{gallery.footer}}}</footer>
+      {{/if}}
+    </main>
+    {{> analytics}}
+  </body>
+</html>

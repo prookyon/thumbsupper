@@ -1,0 +1,152 @@
+@body-background: #151617;
+@text-color: #f6f3eb;
+@muted: #b2b1ad;
+@accent: #e9c88c;
+
+body {
+  background: @body-background;
+  color: @text-color;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 100rem;
+  margin: auto;
+  padding: 4vw;
+  overflow-wrap: anywhere;
+}
+
+main a {
+  color: inherit;
+  text-underline-offset: .25em;
+
+  &:hover, &:focus-visible {
+    color: @accent;
+  }
+}
+
+header, #albums {
+  margin-bottom: 2rem;
+}
+
+.breadcrumbs, .summary, .pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  color: @muted;
+  font-size: .9rem;
+}
+
+.breadcrumbs {
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  font: clamp(2.5rem, 5vw, 5rem)/1.1 Georgia, serif;
+  letter-spacing: -.035em;
+  margin: .25em 0;
+}
+
+.summary a {
+  margin-left: auto;
+  color: @accent;
+}
+
+#albums, #media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem 1rem;
+
+  a {
+    position: relative;
+    text-decoration: none;
+  }
+
+  img:first-child {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: #232426;
+  }
+
+  a:hover img:first-child {
+    filter: brightness(1.12);
+  }
+}
+
+#albums {
+  h2 {
+    margin-top: .5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  span {
+    color: @muted;
+    font-size: .875rem;
+  }
+}
+
+#media {
+  grid-template-columns: repeat(auto-fill, minmax(min(48%, 15rem), 1fr));
+  gap: clamp(.3rem, .7vw, .75rem);
+
+  img:first-child {
+    aspect-ratio: 4 / 3;
+  }
+
+  .play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 2.5rem;
+  }
+}
+
+.pagination {
+  justify-content: center;
+  margin-top: 2rem;
+  gap: .25rem;
+
+  a {
+    text-decoration: none;
+    padding: .6rem 1rem;
+  }
+
+  [aria-current] {
+    background: @accent;
+    color: @body-background;
+  }
+}
+
+footer {
+  margin-top: 3rem;
+  border-top: 1px solid #393a3b;
+  padding-top: 1.5rem;
+  color: @muted;
+}
+
+.pswp video {
+  display: block;
+  object-fit: contain;
+}
+
+.pswp__caption {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  max-height: 25%;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 1.5rem 1rem 1rem;
+  text-align: center;
+  color: white;
+  background: linear-gradient(transparent, fade(black, 80%));
+
+  small {
+    color: #ddd;
+    font-size: .85rem;
+  }
+}

@@ -136,7 +136,7 @@ Album options:
 Website options:
   --index                 Filename of the home page  [string] [default: "index.html"]
   --albums-output-folder  Output subfolder for HTML albums (default: website root)  [string] [default: "."]
-  --theme                 Name of a built-in gallery theme  [choices: "classic", "cards", "mosaic", "flow"] [default: "classic"]
+  --theme                 Name of a built-in gallery theme  [choices: "classic", "cards", "mosaic", "flow", "photoswipe"] [default: "classic"]
   --theme-path            Path to a custom theme  [string]
   --theme-style           Path to a custom LESS/CSS file for additional styles  [string]
   --theme-settings        Path to a JSON file with theme settings  [string]

@@ -28,6 +28,7 @@
   ],
   "scripts": {
     "build:flow": "node scripts/build-flow.js",
+    "build:photoswipe": "node scripts/build-photoswipe.js",
     "pretest": "standard && depcheck",
     "test": "c8 mocha"
   },
@@ -65,6 +66,7 @@
     "justified-gallery": "4.0.2",
     "mocha": "^11.1.0",
     "mock-spawn": "^0.2.6",
+    "photoswipe": "5.4.4",
     "should": "^13.2.3",
     "sinon": "^19.0.2",
     "standard": "^17.1.2",

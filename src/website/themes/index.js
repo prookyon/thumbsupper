@@ -1,1 +1,1 @@
-module.exports = ['classic', 'cards', 'mosaic', 'flow']
+module.exports = ['classic', 'cards', 'mosaic', 'flow', 'photoswipe']

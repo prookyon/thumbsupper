@@ -2,7 +2,7 @@ const fs = require('node:fs')
 const child = require('node:child_process')
 
 // get latest CLI help text
-const output = child.execSync('node bin/thumbsup.js --help')
+const output = child.execSync('node bin/thumbsupper.js --help')
 const codeblock = '```' + output + '```'
 
 // update README file

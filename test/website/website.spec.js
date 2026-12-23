@@ -26,9 +26,22 @@ describe('Built-in themes', function () {
       const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8')
       should(html).containEql('photo.jpg')
       should(html).containEql('public/play.png')
-      should(fs.readFileSync(path.join(output, 'public/theme.css'), 'utf8')).containEql(selector)
+      const publicDir = path.join(output, 'public')
+      const styles = fs.readFileSync(path.join(publicDir, 'theme.css'), 'utf8')
+      should(styles).containEql(selector)
+      should(fs.existsSync(path.join(publicDir, 'missing.png'))).be.true()
+      should(fs.readFileSync(path.join(publicDir, 'core.css'), 'utf8')).not.containEql('.lg-sub-html')
       for (const [, asset] of html.matchAll(/(?:src|href)="(public\/[^"]+)"/g)) {
         should(fs.existsSync(path.join(output, asset))).be.true(asset)
+      }
+      if (theme === 'photoswipe') {
+        should(fs.readdirSync(publicDir).sort()).eql(['core.css', 'missing.png', 'photoswipe', 'play.png', 'theme.css'])
+        should(styles).not.containEql('.lg-sub-html')
+      } else {
+        should(styles).containEql('.lg-sub-html')
+        should(fs.readdirSync(path.join(publicDir, 'videojs/font'))).eql(['VideoJS.eot'])
+        const bundle = path.join(publicDir, 'lightgallery/js/lightgallery-all.min.js')
+        should(fs.existsSync(bundle)).eql(theme !== 'cards')
       }
       if (theme === 'mosaic') {
         should(fs.existsSync(path.join(output, 'public/hero.jpg'))).be.true()

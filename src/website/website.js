@@ -7,16 +7,20 @@ const SEO = require('./seo')
 const pages = require('./pages')
 
 exports.build = function (rootAlbum, opts, callback) {
-  // create the base layer assets
-  // such as shared JS libs, common handlebars helpers, CSS reset...
+  // Common helpers, partials, preview images and CSS reset.
   const baseDir = path.join(__dirname, 'theme-base')
   const base = new Theme(baseDir, opts.output, {
     copyPublic: !opts.themePath,
     stylesheetName: 'core.css'
   })
 
-  // then create the actual theme assets
   const themeDir = opts.themePath || localThemePath(opts.theme)
+  // Custom themes can still use the original thumbnail and video partials,
+  // but supply their own public files.
+  const shared = opts.themePath ? ['lightgallery'] : themes[opts.theme]
+  const layers = shared.map(name => new Theme(path.join(__dirname, 'themes', 'shared', name), opts.output, {
+    copyPublic: !opts.themePath
+  }))
   const theme = new Theme(themeDir, opts.output, {
     stylesheetName: 'theme.css',
     customStylesPath: opts.themeStyle
@@ -33,7 +37,9 @@ exports.build = function (rootAlbum, opts, callback) {
 
   // now build everything
   async.series([
-    next => base.prepare(next),
+    next => base.prepareAssets(next),
+    next => base.renderStyles(next),
+    next => async.eachSeries(layers, (layer, done) => layer.prepareAssets(done), next),
     next => theme.prepare(next),
     next => async.series(tasks, next)
   ], callback)
@@ -46,7 +52,7 @@ exports.build = function (rootAlbum, opts, callback) {
 }
 
 function localThemePath (themeName) {
-  if (!themes.includes(themeName)) {
+  if (!Object.hasOwn(themes, themeName)) {
     throw new Error(`Could not find a built-in theme called ${themeName}`)
   }
   return path.join(__dirname, 'themes', themeName)

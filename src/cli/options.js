@@ -320,7 +320,7 @@ const OPTIONS = {
   'theme': {
     group: 'Website options:',
     description: 'Name of a built-in gallery theme',
-    choices: themes,
+    choices: Object.keys(themes),
     'default': 'classic'
   },
   'theme-path': {

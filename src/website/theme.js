@@ -25,12 +25,17 @@ class Theme {
     this.validateStructure()
     // compiled template
     this.template = compileTemplate(path.join(this.dir, 'album.hbs'))
-    this.loadPartials()
-    this.loadHelpers()
     async.series([
-      next => this.copyPublic(next),
+      next => this.prepareAssets(next),
       next => this.renderStyles(next)
     ], done)
+  }
+
+  // Shared folders provide assets without a standalone album template.
+  prepareAssets (done) {
+    this.loadPartials()
+    this.loadHelpers()
+    this.copyPublic(done)
   }
 
   // look for an explicit root in the theme's <package.json>

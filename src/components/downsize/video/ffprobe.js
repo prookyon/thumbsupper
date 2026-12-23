@@ -1,5 +1,5 @@
 const childProcess = require('node:child_process')
-const trace = require('debug')('thumbsup:trace')
+const trace = require('debug')('thumbsupper:trace')
 
 exports.getDuration = function (src, callback) {
   const args = [

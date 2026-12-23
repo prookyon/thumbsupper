@@ -4,7 +4,7 @@ const debug = require('debug')
 debug.recorded = []
 
 // enable all logs while running the tests
-debug.enable('thumbsup:*')
+debug.enable('thumbsupper:*')
 
 // don't format the logs to avoid any extra ANSI codes
 debug.formatArgs = function (args) {

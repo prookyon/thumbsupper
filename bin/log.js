@@ -57,7 +57,7 @@ function overrideDebugFormat () {
 function configureDefaultMode (logFile) {
   const stream = fs.createWriteStream(logFile, { flags: 'a' })
   overrideDebugFormat()
-  debug.enable('thumbsup:error,thumbsup:warn')
+  debug.enable('thumbsupper:error,thumbsupper:warn')
   debug.useColors = () => false
   debug.log = function () {
     const line = util.format.apply(util, arguments) + '\n'
@@ -85,12 +85,12 @@ function configureDebugMode (logLevel) {
 
   // enable the right log levels
   if (logLevel === 'trace') debug.enable('*')
-  if (logLevel === 'debug') debug.enable('thumbsup:error,thumbsup:warn,thumbsup:info,thumbsup:debug')
-  if (logLevel === 'info') debug.enable('thumbsup:error,thumbsup:warn,thumbsup:info')
+  if (logLevel === 'debug') debug.enable('thumbsupper:error,thumbsupper:warn,thumbsupper:info,thumbsupper:debug')
+  if (logLevel === 'info') debug.enable('thumbsupper:error,thumbsupper:warn,thumbsupper:info')
 
   // capture any additional console.log() calls, including Listr task updates
-  console.log = require('debug')('thumbsup:info')
-  console.info = require('debug')('thumbsup:info')
-  console.warn = require('debug')('thumbsup:warn')
-  console.error = require('debug')('thumbsup:error')
+  console.log = require('debug')('thumbsupper:info')
+  console.info = require('debug')('thumbsupper:info')
+  console.warn = require('debug')('thumbsupper:warn')
+  console.error = require('debug')('thumbsupper:error')
 }

@@ -1,6 +1,6 @@
 const childProcess = require('node:child_process')
-const trace = require('debug')('thumbsup:trace')
-const debug = require('debug')('thumbsup:debug')
+const trace = require('debug')('thumbsupper:trace')
+const debug = require('debug')('thumbsupper:debug')
 const EventEmitter = require('node:events')
 const split = require('split')
 

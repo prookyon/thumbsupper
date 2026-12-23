@@ -8,7 +8,7 @@ Caches the results in <thumbsup.db> for faster re-runs
 const path = require('node:path')
 const hierarchy = require('../input/hierarchy.js')
 const Index = require('../components/index/index')
-const info = require('debug')('thumbsup:info')
+const info = require('debug')('thumbsupper:info')
 const AlbumMapper = require('../input/album-mapper')
 const Metadata = require('../model/metadata')
 const File = require('../model/file')

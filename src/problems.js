@@ -1,4 +1,4 @@
-const warn = require('debug')('thumbsup:warn')
+const warn = require('debug')('thumbsupper:warn')
 const messages = require('./cli/messages')
 
 /*

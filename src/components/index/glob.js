@@ -1,5 +1,5 @@
 const readdir = require('readdir-enhanced')
-const warn = require('debug')('thumbsup:warn')
+const warn = require('debug')('thumbsupper:warn')
 const GlobPattern = require('./pattern')
 
 const PHOTO_EXT = ['bmp', 'gif', 'jpg', 'jpeg', 'png', 'tif', 'tiff', 'webp', 'heic']

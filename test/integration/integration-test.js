@@ -29,7 +29,7 @@ class IntegrationTest {
       // Reset the logger ASAP to print the test status
       console.log = console.logOld
       should(err).eql(null)
-      debug.assertNotContains('thumbsup:error')
+      debug.assertNotContains('thumbsupper:error')
       this.actualFiles = glob.sync('**/*', {
         cwd: this.output,
         nodir: true,
@@ -74,7 +74,7 @@ IntegrationTest.before = function () {
   // But so does Mocha to print test results
   // So we override it for the duration of the integration test
   console.logOld = console.log
-  console.log = debug('thumbsup:info')
+  console.log = debug('thumbsupper:info')
   debug.reset()
 }
 

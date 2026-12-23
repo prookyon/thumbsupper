@@ -1,7 +1,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const _ = require('lodash')
-const debug = require('debug')('thumbsup:debug')
+const debug = require('debug')('thumbsupper:debug')
 const Observable = require('zen-observable')
 const readdir = require('fs-readdir-recursive')
 

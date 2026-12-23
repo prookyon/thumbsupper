@@ -1,7 +1,7 @@
 const os = require('node:os')
 const stream = require('node:stream')
 const _ = require('lodash')
-const debug = require('debug')('thumbsup:debug')
+const debug = require('debug')('thumbsupper:debug')
 const exiftool = require('./stream.js')
 
 /*

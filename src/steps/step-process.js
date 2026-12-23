@@ -1,8 +1,8 @@
 const path = require('node:path')
 const fs = require('node:fs')
-const debug = require('debug')('thumbsup:debug')
-const error = require('debug')('thumbsup:error')
-const info = require('debug')('thumbsup:info')
+const debug = require('debug')('thumbsupper:debug')
+const error = require('debug')('thumbsupper:error')
+const info = require('debug')('thumbsupper:info')
 const ListrWorkQueue = require('../components/listr-work-queue/index')
 const actions = require('./actions')
 

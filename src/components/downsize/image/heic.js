@@ -2,7 +2,7 @@ const childProcess = require('node:child_process')
 const path = require('node:path')
 const async = require('async')
 const tmp = require('tmp')
-const trace = require('debug')('thumbsup:trace')
+const trace = require('debug')('thumbsupper:trace')
 
 // Convert HEIC to an sRGB JPEG before resizing with GraphicsMagick.
 const SRGB_ICM_PATH = path.join(__dirname, 'sRGB.icm')

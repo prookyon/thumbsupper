@@ -1,7 +1,7 @@
 const childProcess = require('node:child_process')
-const trace = require('debug')('thumbsup:trace')
-const debug = require('debug')('thumbsup:debug')
-const error = require('debug')('thumbsup:error')
+const trace = require('debug')('thumbsupper:trace')
+const debug = require('debug')('thumbsupper:debug')
+const error = require('debug')('thumbsupper:error')
 const JSONStream = require('JSONStream')
 
 /*

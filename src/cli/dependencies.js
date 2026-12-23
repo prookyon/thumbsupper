@@ -1,6 +1,6 @@
 const chalk = require('chalk')
 const commandExists = require('command-exists')
-const warn = require('debug')('thumbsup:warn')
+const warn = require('debug')('thumbsupper:warn')
 const messages = require('./messages')
 
 const BINARIES = [

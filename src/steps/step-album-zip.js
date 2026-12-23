@@ -2,9 +2,9 @@ const path = require('node:path')
 const childProcess = require('node:child_process')
 const async = require('async')
 const Observable = require('zen-observable')
-const trace = require('debug')('thumbsup:trace')
-const debug = require('debug')('thumbsup:debug')
-const error = require('debug')('thumbsup:error')
+const trace = require('debug')('thumbsupper:trace')
+const debug = require('debug')('thumbsupper:debug')
+const error = require('debug')('thumbsupper:error')
 
 exports.run = function (rootAlbum, outputFolder) {
   return new Observable(observer => {

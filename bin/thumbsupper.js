@@ -61,7 +61,7 @@ index.build(opts, (err, result) => {
 // Note: remove "err.context" (entire data model) which can make the output hard to read
 function handleError (err) {
   delete err.context
-  require('debug')('thumbsup:error')(err)
+  require('debug')('thumbsupper:error')(err)
   console.error('\nUnexpected error', err.message)
   console.error(`\n${messages.SORRY(opts.logFile)}\n`)
   exit(1)

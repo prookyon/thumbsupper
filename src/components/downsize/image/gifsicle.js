@@ -1,5 +1,5 @@
 const childProcess = require('node:child_process')
-const trace = require('debug')('thumbsup:trace')
+const trace = require('debug')('thumbsupper:trace')
 const GIF_FILE = /\.gif$/i
 
 exports.createAnimatedGif = (source, target, options, callback) => {

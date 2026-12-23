@@ -55,6 +55,7 @@
     "split": "^1.0.1",
     "tmp": "^0.2.3",
     "url-join": "^4.0.1",
+    "yaml": "^2.7.0",
     "yargs": "^17.7.3",
     "zen-observable": "^0.10.0"
   },
@@ -70,8 +71,7 @@
     "should": "^13.2.3",
     "sinon": "^19.0.2",
     "standard": "^17.1.2",
-    "stream-mock": "^2.0.5",
-    "yaml": "^2.7.0"
+    "stream-mock": "^2.0.5"
   },
   "standard": {
     "env": [

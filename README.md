@@ -27,6 +27,25 @@ npm install -g
 thumbsupper --input ./photos --output ./gallery
 ```
 
+## Customizing albums
+
+Add an optional `album.yaml` to any folder in your photo collection. For example, put this file in `photos/IMG_2026/` to show that folder under a new album called `trips`.
+
+```yaml
+slug: trips/london
+name: London in Spring
+```
+
+The home page links to `trips.html`, which links to **London in Spring** at `trips-london.html`. This follows the same URL convention as nested folders. A subfolder called `Museums` gets the URL `trips-london-Museums.html`. Media paths stay unchanged.
+
+- Use `name` alone to change the displayed title and keep the existing URL.
+- Use `slug` alone to change the URL and keep the folder or Picasa title. The slug replaces the folder's part of the path. Separate levels with `/` to create intermediate albums. Folders with the same prefix share those albums.
+- Folders without `album.yaml` keep their usual names and URL segments.
+
+The build stops if two album paths differ only by capitalization, such as `Subalbum.html` and `subalbum.html`. Rename one folder or change its `slug` in `album.yaml`. Changing only `name` leaves the conflicting paths unchanged.
+
+In the input root (`photos/`), `name` alone renames the home page. If you also set a `slug` there, the input folder becomes an album under the home page, which keeps its configured index filename.
+
 ## Requirements
 
 Thumbsupper requires the following dependencies:

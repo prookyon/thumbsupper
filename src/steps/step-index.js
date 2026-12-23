@@ -50,8 +50,13 @@ exports.run = function (opts, callback) {
 
     // finished, we can create the albums
     emitter.on('done', stats => {
-      const mapper = new AlbumMapper(opts.albumsFrom, opts)
-      const album = hierarchy.createAlbums(files, mapper, opts, picasaReader)
+      let album
+      try {
+        const mapper = new AlbumMapper(opts.albumsFrom, opts)
+        album = hierarchy.createAlbums(files, mapper, opts, picasaReader)
+      } catch (err) {
+        return observer.error(err)
+      }
       callback(null, files, album)
       observer.complete()
     })

@@ -38,8 +38,7 @@ const PREVIEW_MISSING = {
 function Album (opts) {
   if (typeof opts === 'string') opts = { title: opts }
   this.id = opts.id || ++index
-  this.title = opts.title || ('Album ' + this.id)
-  this.basename = slugify(this.title, SLUGIFY_OPTIONS)
+  this.setTitle(opts.title, opts.slug)
   this.files = opts.files || []
   this.albums = opts.albums || []
   this.depth = 0
@@ -48,7 +47,12 @@ function Album (opts) {
   this.previews = null
 }
 
-Album.prototype.finalize = function (options, parent) {
+Album.prototype.setTitle = function (title, slug) {
+  this.title = title || ('Album ' + this.id)
+  this.basename = slugify(slug || this.title, SLUGIFY_OPTIONS)
+}
+
+Album.prototype.finalize = function (options, parent, albumPaths = new Map()) {
   options = options || {}
   const albumsOutputFolder = options.albumsOutputFolder || '.'
   // calculate final file paths and URLs
@@ -61,6 +65,12 @@ Album.prototype.finalize = function (options, parent) {
       this.basename = parent.basename + '-' + this.basename
     }
     this.path = path.join(albumsOutputFolder, this.basename + '.html')
+    const key = this.path.toLowerCase()
+    const previous = albumPaths.get(key)
+    if (previous && previous.path !== this.path) {
+      throw new Error(`Album paths "${previous.path}" (${previous.title}) and "${this.path}" (${this.title}) differ only by capitalization. Rename a folder or change its slug in album.yaml.`)
+    }
+    albumPaths.set(key, this)
     this.url = url.fromPath(this.path)
     this.depth = parent.depth + 1
   }
@@ -70,7 +80,7 @@ Album.prototype.finalize = function (options, parent) {
   }
   // then finalize all nested albums (which uses the parent basename)
   for (let i = 0; i < this.albums.length; ++i) {
-    this.albums[i].finalize(options, this)
+    this.albums[i].finalize(options, this, albumPaths)
   }
   // perform stats & other calculations
   // once the nested albums have been finalized too

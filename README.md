@@ -100,6 +100,7 @@ Output options:
   --small-longest       Maximum length in pixels of the longest edge of small photos (overrides --small-size)  [number]
   --large-longest       Maximum length in pixels of the longest edge of fullscreen photos (overrides --large-size)  [number]
   --photo-quality       Quality of the resized/converted photos  [number] [default: 90]
+  --thumb-quality       Quality of photo and video thumbnails (defaults to --photo-quality)  [number]
   --video-quality       Quality of the converted video (percent)  [number] [default: 75]
   --video-bitrate       Bitrate of the converted videos (e.g. 120k)  [string] [default: null]
   --video-format        Video output format  [choices: "mp4", "webm"] [default: "mp4"]

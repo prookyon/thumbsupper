@@ -105,6 +105,12 @@ const OPTIONS = {
     type: 'number',
     'default': 90
   },
+  'thumb-quality': {
+    group: 'Output options:',
+    description: 'Quality of photo and video thumbnails (defaults to --photo-quality)',
+    type: 'number',
+    requiresArg: true
+  },
   'video-quality': {
     group: 'Output options:',
     description: 'Quality of the converted video (percent)',

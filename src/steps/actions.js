@@ -16,6 +16,7 @@ exports.createMap = function (opts) {
   const watermark = (!opts.watermark) ? null : watermarkDefault
   const seek = opts.videoStills === 'middle' ? -1 : opts.videoStillsSeek
   const thumbnail = Object.assign({}, defaultOptions, {
+    quality: opts.thumbQuality ?? opts.photoQuality,
     height: thumbSize,
     width: thumbSize,
     seek

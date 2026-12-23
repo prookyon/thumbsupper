@@ -74,6 +74,23 @@ describe('actions', () => {
     })
   })
 
+  it('defaults thumbnail quality to the configured photo quality', () => {
+    const map = actions.createMap({ photoQuality: 85 })
+    map['photo:thumbnail'](ANY_TASK, () => {})
+    should(shouldCallDownsize(downsize.image).quality).eql(85)
+  })
+
+  it('applies thumbnail quality only to photo and video thumbnails', () => {
+    const map = actions.createMap({ photoQuality: 85, thumbQuality: 60 })
+    map['photo:thumbnail'](ANY_TASK, () => {})
+    map['video:thumbnail'](ANY_TASK, () => {})
+    map['photo:small'](ANY_TASK, () => {})
+    map['photo:large'](ANY_TASK, () => {})
+    map['video:poster'](ANY_TASK, () => {})
+    should(downsize.image.args.map(args => args[2].quality)).eql([60, 85, 85])
+    should(downsize.still.args.map(args => args[2].quality)).eql([60, 85])
+  })
+
   it('photo:small = creates a small image', testEnd => {
     const map = actions.createMap({ smallSize: 300 })
     const action = map['photo:small']

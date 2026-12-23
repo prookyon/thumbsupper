@@ -66,6 +66,11 @@ describe('options', function () {
       should.throws(() => options.get(BASE_ARGS.concat(['--large-longest', '1.5']), false), /positive integer/)
     })
   })
+  it('parses --thumb-quality independently of --photo-quality', () => {
+    const opts = options.get(BASE_ARGS.concat(['--photo-quality', '85', '--thumb-quality', '60']))
+    should(opts.photoQuality).eql(85)
+    should(opts.thumbQuality).eql(60)
+  })
   describe('--albums-from', () => {
     it('can be specified once', () => {
       const args = BASE_ARGS.concat(['--albums-from', '%path'])

@@ -2,7 +2,7 @@ const path = require('node:path')
 const Album = require('../model/album')
 const readAlbumConfig = require('./album-config')
 
-exports.createAlbums = function (collection, mapper, opts, picasaReader) {
+exports.createAlbums = function (collection, mapper, opts) {
   const root = opts.input ? readAlbumConfig(opts.input) : {}
   const home = new Album({ title: root.slug ? opts.homeAlbumName : root.name || opts.homeAlbumName })
 
@@ -24,23 +24,20 @@ exports.createAlbums = function (collection, mapper, opts, picasaReader) {
     const relative = path.relative(opts.input, dir)
     const outside = relative === '..' || relative.startsWith('..' + path.sep)
     const config = outside ? {} : readAlbumConfig(dir)
-    const picasa = outside ? null : picasaReader.album(dir)
-    const album = addAlbum(parent, config, path.basename(folder), picasa?.name)
+    const album = addAlbum(parent, config, path.basename(folder))
     folders.set(folder, album)
     return album
   }
 
-  function addAlbum (parent, { name, slug }, folderName, picasaName) {
-    if (!name && !slug && !picasaName) return childAlbum(parent, folderName)
+  function addAlbum (parent, { name, slug }, folderName) {
+    if (!name && !slug) return childAlbum(parent, folderName)
     const segments = slug ? slug.split('/') : [folderName]
     const last = segments.pop()
     for (const segment of segments) {
       parent = childAlbum(parent, segment)
     }
-    // Keep folder identity independent of Picasa and YAML display names.
-    const defaultName = picasaName || folderName
     const album = childAlbum(parent, last)
-    album.setTitle(name || defaultName, slug ? last : defaultName)
+    album.setTitle(name || folderName, last)
     return album
   }
 

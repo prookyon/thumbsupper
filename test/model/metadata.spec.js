@@ -149,11 +149,11 @@ describe('Metadata', function () {
       })
     })
 
-    it('can be read from Picasa', function () {
-      const exiftool = fixtures.exiftool()
-      const picasa = { caption: 'some caption' }
-      const meta = new Metadata(exiftool, picasa)
-      should(meta.caption).eql('some caption')
+    it('reads the QuickTime title for videos', function () {
+      const exiftool = fixtures.exiftool({ mimeType: 'video/mp4' })
+      exiftool.QuickTime.Title = 'Beach'
+      const meta = new Metadata(exiftool)
+      should(meta.caption).eql('Beach')
     })
   })
 
@@ -168,7 +168,7 @@ describe('Metadata', function () {
       // a single keyword is returned as a string by <exiftool>
       const exiftool = fixtures.exiftool()
       exiftool.IPTC.Keywords = 'beach'
-      const meta = new Metadata(exiftool, {})
+      const meta = new Metadata(exiftool)
       should(meta.keywords).eql(['beach'])
     })
 
@@ -180,28 +180,12 @@ describe('Metadata', function () {
       should(meta.keywords).eql(['beach', 'sunset'])
     })
 
-    it('can read a single Picasa keywords', function () {
-      const exiftool = fixtures.exiftool()
-      const picasa = { keywords: 'beach' }
-      const meta = new Metadata(exiftool, picasa)
-      should(meta.keywords).eql(['beach'])
-    })
-
-    it('can read multiple Picasa keywords', function () {
-      // because it's a simple INI file, multiple keywords are comma-separated
-      const exiftool = fixtures.exiftool()
-      const picasa = { keywords: 'beach,sunset' }
-      const meta = new Metadata(exiftool, picasa)
-      should(meta.keywords).eql(['beach', 'sunset'])
-    })
-
     it('combines all keyword sources', function () {
       const exiftool = fixtures.exiftool()
       exiftool.IPTC.Keywords = ['beach', 'sunset']
       exiftool.XMP.Subject = 'holiday'
-      const picasa = { keywords: 'sandiego' }
-      const meta = new Metadata(exiftool, picasa, {})
-      should(meta.keywords).eql(['beach', 'sunset', 'holiday', 'sandiego'])
+      const meta = new Metadata(exiftool)
+      should(meta.keywords).eql(['beach', 'sunset', 'holiday'])
     })
 
     it('only keeps unique keywords', function () {
@@ -228,19 +212,11 @@ describe('Metadata', function () {
     })
   })
 
-  describe('favourite', function () {
-    it('defaults to false', function () {
-      const exiftool = fixtures.exiftool()
-      const meta = new Metadata(exiftool)
-      should(meta.favourite).eql(false)
-    })
-
-    it('understands the Picasa <star> feature', function () {
-      const exiftool = fixtures.exiftool()
-      const picasa = { star: 'yes' }
-      const meta = new Metadata(exiftool, picasa)
-      should(meta.favourite).eql(true)
-    })
+  it('only includes the EXIF data when requested', function () {
+    const exiftool = fixtures.exiftool()
+    exiftool.EXIF.ImageDescription = 'Beach'
+    should(new Metadata(exiftool).exif).be.undefined()
+    should(new Metadata(exiftool, { embedExif: true }).exif).eql(exiftool.EXIF)
   })
 
   describe('size', function () {

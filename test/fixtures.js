@@ -33,7 +33,7 @@ exports.metadata = function (opts) {
 
 exports.file = function (fileOpts, opts) {
   const exiftool = exports.exiftool(fileOpts)
-  const meta = new Metadata(exiftool, undefined, opts)
+  const meta = new Metadata(exiftool, opts)
   return new File(exiftool, meta)
 }
 

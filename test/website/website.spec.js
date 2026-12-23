@@ -26,6 +26,7 @@ describe('Built-in themes', function () {
       const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8')
       should(html).containEql('photo.jpg')
       should(html).containEql('public/play.png')
+      should(html).not.containEql('cloudflareinsights.com')
       const publicDir = path.join(output, 'public')
       const styles = fs.readFileSync(path.join(publicDir, 'theme.css'), 'utf8')
       should(styles).containEql(selector)
@@ -48,6 +49,21 @@ describe('Built-in themes', function () {
       }
     })
   }
+
+  it('renders Cloudflare Web Analytics independently of Google Analytics', async function () {
+    const album = new Album('Home')
+    album.finalize()
+    for (const googleAnalytics of [undefined, 'G-TEST']) {
+      const output = fixtures.createTempStructure({})
+      await build(album, { theme: 'classic', output, cloudflareAnalytics: 'abc123', googleAnalytics })
+
+      const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8')
+      should(html).containEql('defer src="https://static.cloudflareinsights.com/beacon.min.js"')
+      const beacon = html.match(/data-cf-beacon='([^']+)'/)
+      should(JSON.parse(beacon[1])).eql({ token: 'abc123' })
+      should(html.includes('googletagmanager.com/gtag/js?id=G-TEST')).eql(!!googleAnalytics)
+    }
+  })
 
   it('ships a standalone Justified Gallery script for nested Flow pages', async function () {
     const output = fixtures.createTempStructure({})

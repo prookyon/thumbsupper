@@ -118,6 +118,7 @@ Website options:
   --title                 Website title  [string] [default: "Photo album"]
   --footer                Text or HTML footer  [string] [default: null]
   --google-analytics      Code for Google Analytics tracking  [string]
+  --cloudflare-analytics  Site token for Cloudflare Web Analytics  [string]
   --embed-exif            Embed the exif metadata for each image into the gallery page  [boolean] [default: false]
   --locale                Locale for regional settings like dates  [string] [default: "en"]
   --seo-location          Location where the site will be hosted. If provided, sitemap.xml and robots.txt will be created.  [string] [default: null]
@@ -150,6 +151,8 @@ Options:
 ```
 
 <!--ENDCLI-->
+
+For [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/), pass the site token from the JavaScript snippet with `--cloudflare-analytics YOUR_SITE_TOKEN`. Omit this option if Cloudflare already adds the snippet automatically.
 
 If you are facing any issues or getting crashes, please try the following options to help troubleshoot:
 

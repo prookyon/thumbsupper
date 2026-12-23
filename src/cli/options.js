@@ -364,6 +364,12 @@ const OPTIONS = {
     description: 'Code for Google Analytics tracking',
     type: 'string'
   },
+  'cloudflare-analytics': {
+    group: 'Website options:',
+    description: 'Site token for Cloudflare Web Analytics',
+    type: 'string',
+    requiresArg: true
+  },
   'embed-exif': {
     group: 'Website options:',
     description: 'Embed the exif metadata for each image into the gallery page',

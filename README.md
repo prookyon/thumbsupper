@@ -1,25 +1,14 @@
-# thumbsup
+# Here be dragons
 
-<!-- Project info -->
-[![NPM](http://img.shields.io/npm/v/thumbsup.svg?style=flat)](https://npmjs.org/package/thumbsup)
-[![License](http://img.shields.io/npm/l/thumbsup.svg?style=flat)](https://github.com/thumbsup/thumbsup)
-[![Standard - JavaScript Style Guide](https://img.shields.io/badge/code_style-standard-brightgreen.svg)](http://standardjs.com/)
+This is a custom heavily modified version of thumbsup that mainly just exists to produce my own website.
 
-<!-- Build status and code analysis -->
-![Linux Tests](https://github.com/thumbsup/thumbsup/actions/workflows/test-linux.yml/badge.svg)
-![Dependencies](https://img.shields.io/librariesio/release/npm/thumbsup)
+It is tested only on Windows.
 
-<!-- Social sharing -->
-[![Twitter](https://img.shields.io/badge/share-Twitter-1CA8F5.svg)](https://twitter.com/intent/tweet?text=Need%20static%20photo%20and%20video%20galleries?%20Check%20out%20Thumbsup%20on%20Github&url=https://github.com/thumbsup/thumbsup&hashtags=selfhosted,static,gallery)
-[![LinkedIn](https://img.shields.io/badge/share-LinkedIn-0077BC.svg)](https://www.linkedin.com/shareArticle?mini=true&url=https://github.com/thumbsup/thumbsup&title=Static%20gallery%20generator&summary=Thumbsup%20is%20a%20command-line%20friendly%20static%20gallery%20generator%20for%20all%20your%20photos%20and%20videos&source=Github)
-[![Facebook](https://img.shields.io/badge/share-Facebook-3F4C9D.svg)](https://www.facebook.com/sharer.php?u=https://github.com/thumbsup/thumbsup)
+I mainly only use the new PhotoSwipe theme that I added.
 
----
+I have ripped out some functionality that I did not want to test/maintain (Docker support) and have no plans to publish this on NPM.
 
-<p align="center">https://thumbsup.github.io</p>
-<img align="center" src="docs/banner.jpg" alt="Banner" />
-
----
+# thumbsupper
 
 Turn any folder with photos &amp; videos into a web gallery.
 
@@ -31,54 +20,39 @@ Turn any folder with photos &amp; videos into a web gallery.
 
 ## Quick start
 
-Simply point `thumbsup` to a folder with photos &amp; videos. All nested folders become separate albums.
+Simply point `thumbsupper` to a folder with photos &amp; videos. All nested folders become separate albums.
 
 ```bash
-npm install -g thumbsup
-thumbsup --input ./photos --output ./gallery
+npm install -g
+thumbsupper --input ./photos --output ./gallery
 ```
-
-![Screen recording](docs/demo.gif)
-
-There are many command line arguments to customise the output.
-See the website for the full documentation: https://thumbsup.github.io.
-
-## Sample gallery
-
-See a sample gallery online at https://thumbsup.github.io/demos/themes/mosaic/
-
-![sample gallery](docs/screenshot.png)
 
 ## Requirements
 
-Thumbsup requires the following dependencies:
-- [Node.js](http://nodejs.org/): `brew install node`
-- [exiftool](http://www.sno.phy.queensu.ca/~phil/exiftool/): `brew install exiftool`
-- [GraphicsMagick](http://www.graphicsmagick.org/): `brew install graphicsmagick`
+Thumbsupper requires the following dependencies:
+
+- [Node.js](http://nodejs.org/)
+- [exiftool](http://www.sno.phy.queensu.ca/~phil/exiftool/)
+- [GraphicsMagick](http://www.graphicsmagick.org/)
 
 And optionally:
-- [FFmpeg](http://www.ffmpeg.org/) to process videos: `brew install ffmpeg`
-- [Gifsicle](http://www.lcdf.org/gifsicle/) to process animated GIFs: `brew install gifsicle`
-- [dcraw](https://www.cybercom.net/~dcoffin/dcraw/) to process RAW photos: `brew install dcraw`
+
+- [FFmpeg](http://www.ffmpeg.org/) to process videos
+- [Gifsicle](http://www.lcdf.org/gifsicle/) to process animated GIFs
+- [dcraw](https://www.cybercom.net/~dcoffin/dcraw/) to process RAW photos
 - [ImageMagick](https://imagemagick.org/) for HEIC support (needs to be compiled with `--with-heic`)
-
-You can run thumbsup as a Docker container ([ghcr.io/thumbsup/thumbsup](https://github.com/thumbsup/thumbsup/pkgs/container/thumbsup)) which pre-packages all the dependencies above. Read the [thumbsup on Docker](https://thumbsup.github.io/docs/2-installation/docker/) documentation for more detail.
-
-```bash
-docker run -v `pwd`:/work ghcr.io/thumbsup/thumbsup [...]
-```
 
 ## Command line arguments
 
 This reflects the CLI for the latest code on `master`.
-For the latest published version please refer to the [docs on the website](https://thumbsup.github.io).
 
 <!--STARTCLI-->
+
 ```
 
 Usages:
-  thumbsup [required] [options]
-  thumbsup --config config.json
+  thumbsupper [required] [options]
+  thumbsupper --config config.json
 
 
 Required:
@@ -174,33 +148,25 @@ Options:
  per argument, not including the leading "--". For example:
  { "sort-albums-by": "start-date" }
 ```
+
 <!--ENDCLI-->
-
-## Contributing
-
-We welcome all [issues](https://github.com/thumbsup/thumbsup/issues)
-and [pull requests](https://github.com/thumbsup/thumbsup/pulls)!
 
 If you are facing any issues or getting crashes, please try the following options to help troubleshoot:
 
 ```bash
-thumbsup [options] --log debug
+thumbsupper [options] --log debug
 # [16:04:56] media/thumbs/photo-1446822622709-e1c7ad6e82d52.jpg [started]
 # [16:04:57] media/thumbs/photo-1446822622709-e1c7ad6e82d52.jpg [completed]
 
-thumbsup [options] --log trace
+thumbsupper [options] --log trace
 # [16:04:56] media/thumbs/photo-1446822622709-e1c7ad6e82d52.jpg [started]
 # gm "identify" "-ping" "-format" "%[EXIF:Orientation]" [...]
 # gm "convert" "-quality" "90" "-resize" "x400>" "+profile" [...]
 # [16:04:57] media/thumbs/photo-1446822622709-e1c7ad6e82d52.jpg [completed]
 ```
 
-If you want to contribute some code, please check out the [contributing guidelines](.github/CONTRIBUTING.md)
-for an overview of the design and a run-through of the different automated/manual tests.
-
 ## Disclaimer
 
-While a lot of effort is put into testing Thumbsup (over 400 automated tests), the software is provided as-is under the MIT license. The authors cannot be held responsible for any unintended behaviours.
+While a lot of effort is put into testing Thumbsupper (over 400 automated tests), the software is provided as-is under the MIT license. The authors cannot be held responsible for any unintended behaviours.
 
-We recommend running Thumbsup with the least appropriate privilege, such as giving read-only access to the source images.
-The Docker setup detailed in the documentation follows this advice.
+We recommend running Thumbsupper with the least appropriate privilege, such as giving read-only access to the source images.

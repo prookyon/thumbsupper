@@ -1,8 +1,7 @@
 const chalk = require('chalk')
 const boxen = require('boxen')
 
-const DOCS_URL = chalk.green('https://thumbsup.github.io/docs')
-const ISSUES_URL = chalk.green('https://github.com/thumbsup/thumbsup/issues')
+const ISSUES_URL = chalk.green('https://github.com/prookyon/thumbsupper/issues')
 
 function box (str) {
   const lines = str.split('\n').map(s => `  ${s}  `).join('\n')
@@ -11,8 +10,8 @@ function box (str) {
 
 exports.USAGE = () => `
 Usages:
-  thumbsup [required] [options]
-  thumbsup --config config.json
+  thumbsupper [required] [options]
+  thumbsupper --config config.json
 `
 
 exports.CONFIG_USAGE = () => `
@@ -22,7 +21,7 @@ per argument, not including the leading "--". For example:
 `
 
 exports.BINARIES_REQUIRED = (list) => `
-Error: the following programs are required to run thumbsup.
+Error: the following programs are required to run thumbsupper.
 Please make sure they are installed and available in the system path.\n
 ${list.join('\n')}
 `
@@ -38,8 +37,7 @@ exports.PROBLEMS = (count) => chalk.yellow(`
 `)
 
 exports.GREETING = () => box(`
-Thanks for using thumbsup!
-Don't forget to check out the docs at ${DOCS_URL}.
+Thanks for using thumbsupper!
 Enjoy!
 `)
 
@@ -50,6 +48,6 @@ An unexpected error occurred and the gallery didn't build successfully.
 This is most likely an edge-case that hasn't been tested before.
 
 Please check the logs at ${chalk.green(logFile)}.
-To help improve thumbsup and hopefully resolve your problem,
+To help improve thumbsupper and hopefully resolve your problem,
 you can raise an issue at ${ISSUES_URL}.
 `)

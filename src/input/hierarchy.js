@@ -4,7 +4,10 @@ const readAlbumConfig = require('./album-config')
 
 exports.createAlbums = function (collection, mapper, opts) {
   const root = opts.input ? readAlbumConfig(opts.input) : {}
-  const home = new Album({ title: root.slug ? opts.homeAlbumName : root.name || opts.homeAlbumName })
+  const home = new Album({
+    title: root.slug ? opts.homeAlbumName : root.name || opts.homeAlbumName,
+    listed: root.slug ? true : root.listed
+  })
 
   // Cache source folders separately from the album tree. Several folders can
   // share a virtual parent, but their metadata always lives at the source.
@@ -29,15 +32,21 @@ exports.createAlbums = function (collection, mapper, opts) {
     return album
   }
 
-  function addAlbum (parent, { name, slug }, folderName) {
-    if (!name && !slug) return childAlbum(parent, folderName)
+  function addAlbum (parent, { name, slug, listed }, folderName) {
     const segments = slug ? slug.split('/') : [folderName]
     const last = segments.pop()
     for (const segment of segments) {
       parent = childAlbum(parent, segment)
     }
     const album = childAlbum(parent, last)
-    album.setTitle(name || folderName, last)
+    album.virtual = false
+    if (name || slug) album.setTitle(name || folderName, last)
+    if (listed !== undefined) {
+      if (album.listed !== undefined && album.listed !== listed) {
+        throw new Error(`Conflicting listed values in album.yaml for album "${album.title}"`)
+      }
+      album.listed = listed
+    }
     return album
   }
 
@@ -46,6 +55,8 @@ exports.createAlbums = function (collection, mapper, opts) {
     let child = children.get(key)
     if (!child) {
       child = new Album(segment)
+      // Only intermediate slug segments can remain virtual.
+      child.virtual = true
       parent.albums.push(child)
       children.set(key, child)
     }

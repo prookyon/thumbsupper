@@ -40,6 +40,7 @@ class SEO {
 }
 
 function addAlbumUrls (list, album) {
+  if (album.listed === false) return
   list.push(album.url)
   album.albums.forEach(subAlbum => addAlbumUrls(list, subAlbum))
 }

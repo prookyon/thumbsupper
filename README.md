@@ -46,6 +46,20 @@ The build stops if two album paths differ only by capitalization, such as `Subal
 
 In the input root (`photos/`), `name` alone renames the home page. If you also set a `slug` there, the input folder becomes an album under the home page, which keeps its configured index filename.
 
+### Unlisted albums
+
+Albums are listed by default. To leave an album out of navigation and share it by direct URL, add the following line to its `album.yaml`.
+
+```yaml
+listed: false
+```
+
+The gallery still generates the album and its subalbums, including links between them and breadcrumbs back to their parents. Listed pages omit the unlisted branch from navigation, previews and counts. The sitemap omits it too. **Anyone with the URL can still open the album and its media.**
+
+Subfolders inherit `listed` even if they have their own `album.yaml` with just a name or slug. The build stops if any descendant of an unlisted album sets `listed: true`, or if two folders explicitly set conflicting values for the same album.
+
+With `slug: trips/london`, the generated `trips` page stays out of listings if all its children are unlisted. It remains available through breadcrumbs. At the input root, `listed: false` applies to the home page and the whole gallery unless you set a `slug`, in which case it applies to the album under the home page.
+
 ## Requirements
 
 Thumbsupper requires the following dependencies:

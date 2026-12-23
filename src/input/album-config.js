@@ -13,19 +13,22 @@ module.exports = function readAlbumConfig (dir) {
   }
 
   try {
-    // Both fields are text, including unquoted years and leading zeroes.
+    // Keep names and slugs as text, including unquoted years and leading zeroes.
     const config = YAML.parse(contents, { schema: 'failsafe' }) ?? {}
     if (typeof config !== 'object' || Array.isArray(config)) {
       throw new Error('Expected a YAML mapping')
     }
-    const { name, slug } = config
+    const { name, slug, listed } = config
     if (name !== undefined && (typeof name !== 'string' || !name.trim())) {
       throw new Error('Expected a non-empty name')
     }
     if (slug !== undefined && (typeof slug !== 'string' || !slug.split('/').every(validSegment))) {
       throw new Error('Expected a relative slug with non-empty segments separated by /')
     }
-    return { name, slug }
+    if (listed !== undefined && listed !== 'true' && listed !== 'false') {
+      throw new Error('Expected listed to be true or false')
+    }
+    return { name, slug, listed: listed === undefined ? undefined : listed === 'true' }
   } catch (err) {
     throw new Error(filename + ': ' + err.message, { cause: err })
   }

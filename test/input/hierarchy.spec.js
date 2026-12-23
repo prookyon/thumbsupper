@@ -135,6 +135,62 @@ describe('hierarchy', function () {
       should(home.albums[0].albums[0].url).eql('top-A.html')
     })
 
+    it('inherits listed through folders with and without album.yaml', function () {
+      const home = build({
+        'Public/album.yaml': 'listed: true',
+        'Public/Family/album.yaml': 'listed: false',
+        'Public/Family/Day/Beach/album.yaml': 'name: Coast'
+      }, ['Public/Family/Day/Beach/photo.jpg'])
+      const parent = home.albums[0]
+      const family = parent.albums[0]
+      const day = family.albums[0]
+      should([home.listed, parent.listed, family.listed, day.listed, day.albums[0].listed])
+        .eql([true, true, false, false, false])
+    })
+
+    it('rejects listed children and deeper descendants of unlisted albums', function () {
+      for (const folder of ['Family/Day', 'Family/Day/Beach']) {
+        should(() => build({
+          'Family/album.yaml': 'listed: false',
+          [folder + '/album.yaml']: 'listed: true'
+        }, [folder + '/photo.jpg'])).throw(/Family-Day.*listed: true.*unlisted/)
+      }
+    })
+
+    it('applies root visibility to the input album, including when it has a slug', function () {
+      const home = build({ 'album.yaml': 'listed: false' }, ['A/photo.jpg'])
+      should(home.listed).be.false()
+      should(home.albums[0].listed).be.false()
+      const gallery = build({ 'album.yaml': 'slug: top\nlisted: false' }, ['A/photo.jpg'])
+      should(gallery.listed).be.true()
+      should(gallery.albums[0].listed).be.false()
+      should(gallery.albums[0].albums[0].listed).be.false()
+    })
+
+    it('resolves shared slug parents before checking listed descendants in either scan order', function () {
+      const files = ['A/one.jpg', 'trips/two.jpg']
+      for (const order of [files, files.slice().reverse()]) {
+        should(() => build({
+          'A/album.yaml': 'slug: trips/2026/north\nlisted: true',
+          'trips/album.yaml': 'listed: false'
+        }, order)).throw(/trips-2026-north.*listed: true.*unlisted/)
+      }
+    })
+
+    it('rejects contradictory settings for the same album', function () {
+      should(() => build({
+        'A/album.yaml': 'slug: trips\nlisted: true',
+        'B/album.yaml': 'slug: trips\nlisted: false'
+      }, ['A/one.jpg', 'B/two.jpg'])).throw(/Conflicting listed/)
+    })
+
+    it('rejects invalid listed values with the config path', function () {
+      for (const value of ['yes', '0', '', '[false]']) {
+        should(() => build({ 'A/album.yaml': 'listed: ' + value }, ['A/photo.jpg']))
+          .throw(/A[/\\]album\.yaml.*listed.*true or false/)
+      }
+    })
+
     it('identifies the offending file for malformed YAML or invalid slugs', function () {
       for (const contents of ['name: [', 'slug: ../outside', 'slug: a//b', 'slug: [one, two]']) {
         should(() => build({ 'A/album.yaml': contents }, ['A/photo.jpg'])).throw(/A[/\\]album\.yaml/)

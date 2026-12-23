@@ -41,6 +41,7 @@ function Album (opts) {
   this.setTitle(opts.title, opts.slug)
   this.files = opts.files || []
   this.albums = opts.albums || []
+  this.listed = opts.listed
   this.depth = 0
   this.home = false
   this.stats = null
@@ -74,6 +75,11 @@ Album.prototype.finalize = function (options, parent, albumPaths = new Map()) {
     this.url = url.fromPath(this.path)
     this.depth = parent.depth + 1
   }
+  // Resolve inheritance once all folders sharing a slug have been merged.
+  if (parent?.listed === false && this.listed === true) {
+    throw new Error(`Album "${this.path}" has listed: true in album.yaml under unlisted album "${parent.path}"`)
+  }
+  this.listed ??= parent?.listed ?? true
   // path to the optional ZIP file
   if (options.albumZipFiles && this.files.length > 0) {
     this.zip = this.path.replace(/\.[^\\/.]+$/, '.zip')
@@ -82,9 +88,13 @@ Album.prototype.finalize = function (options, parent, albumPaths = new Map()) {
   for (let i = 0; i < this.albums.length; ++i) {
     this.albums[i].finalize(options, this, albumPaths)
   }
-  // perform stats & other calculations
-  // once the nested albums have been finalized too
+  // Hide empty slug prefixes while keeping their pages for breadcrumbs.
+  if (this.virtual && this.albums.every(child => !child.listed)) this.listed = false
   this.home = this.depth === 0
+  this.updatePresentation(options)
+}
+
+Album.prototype.updatePresentation = function (options) {
   this.calculateStats()
   this.calculateSummary()
   this.sort(options)

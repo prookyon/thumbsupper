@@ -41,6 +41,25 @@ describe('Pages', function () {
   })
 
   describe('Nested albums', function () {
+    it('filters every theme reference on listed pages and keeps the full build totals', function () {
+      const hidden = new Album({ title: 'Family', listed: false, files: [fixtures.photo('family.jpg')] })
+      const trip = new Album({ title: 'Trip', albums: [hidden], files: [fixtures.photo(), fixtures.photo()] })
+      const home = new Album({ albums: [trip] })
+      home.finalize()
+      const models = pages.create(home, pageSize(1), themeSettings)
+      should(models.map(m => m.path)).eql(['index.html', 'Trip.html', 'Trip2.html', 'Trip-Family.html'])
+      for (const model of models.slice(1, 3)) {
+        should(model.album.albums).eql([])
+        should(model.album.summary).eql('2 photos')
+        for (const root of [model.home, model.gallery.home, model.breadcrumbs[0]]) {
+          should(root.albums[0].albums).eql([])
+          should(root.stats.photos).eql(2)
+        }
+      }
+      should(home.stats.photos).eql(3)
+      should(trip.albums).eql([hidden])
+    })
+
     it('generates 1 page per album', function () {
       const b = new Album('B')
       const c = new Album('C')
@@ -84,6 +103,15 @@ describe('Pages', function () {
   })
 
   describe('pagination', function () {
+    it('rejects unlisted albums that would overwrite a listed page', function () {
+      for (const title of ['index', 'index2']) {
+        const hidden = new Album({ title, listed: false })
+        const home = new Album({ albums: [hidden], files: [fixtures.photo(), fixtures.photo()] })
+        home.finalize()
+        should(() => pages.create(home, pageSize(1))).throw(/Listed and unlisted albums share/)
+      }
+    })
+
     describe('navigation array', function () {
       it('has an empty array if the album size is not specified', function () {
         const album = albumWithFiles(2)

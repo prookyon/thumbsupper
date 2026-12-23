@@ -3,6 +3,8 @@ const path = require('node:path')
 const { promisify } = require('node:util')
 const vm = require('node:vm')
 const should = require('should/as-function')
+const AlbumMapper = require('../../src/input/album-mapper')
+const hierarchy = require('../../src/input/hierarchy')
 const Album = require('../../src/model/album')
 const build = promisify(require('../../src/website/website').build)
 const fixtures = require('../fixtures')
@@ -83,6 +85,34 @@ describe('Built-in themes', function () {
     const window = {}
     vm.runInNewContext(fs.readFileSync(path.join(output, script), 'utf8'), { window })
     should(window.JustifiedGallery.prototype.init).be.a.Function()
+  })
+
+  it('keeps unlisted pages and breadcrumbs without exposing them in listings or the sitemap', async function () {
+    const output = fixtures.createTempStructure({})
+    const input = fixtures.createTempStructure({
+      'Family/album.yaml': 'slug: trips/2026/london\nlisted: false',
+      'Public/album.yaml': 'slug: trips/paris\nlisted: true'
+    })
+    const files = [fixtures.photo('Family/Day/hidden.jpg'), fixtures.photo('Public/sky.jpg')]
+    const opts = { input, output, theme: 'photoswipe', seoLocation: 'https://example.com' }
+    const home = hierarchy.createAlbums(files, new AlbumMapper(), opts)
+    await build(home, opts)
+
+    const read = name => fs.readFileSync(path.join(output, name), 'utf8')
+    should(read('index.html')).containEql('href="trips.html"')
+    should(read('index.html')).containEql('media/small/Public/sky.jpg')
+    should(read('trips.html')).containEql('href="trips-paris.html"')
+    should(read('sitemap.xml')).containEql('trips-paris.html')
+    for (const page of ['index.html', 'trips.html', 'trips-paris.html', 'sitemap.xml']) {
+      should(read(page)).not.containEql('trips-2026')
+      should(read(page)).not.containEql('hidden.jpg')
+    }
+    should(read('trips-2026.html')).containEql('href="trips-2026-london.html"')
+    should(read('trips-2026-london.html')).containEql('href="trips-2026-london-Day.html"')
+    const day = read('trips-2026-london-Day.html')
+    should(day).containEql('href="trips-2026.html"')
+    should(day).containEql('href="trips-2026-london.html"')
+    should(day).containEql('hidden.jpg')
   })
 
   it('renders PhotoSwipe links and controls for mixed, paginated albums', async function () {
